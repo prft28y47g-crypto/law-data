@@ -1,0 +1,18 @@
+name: Update laws
+on:
+  schedule:
+    - cron: "17 4 * * 1"   # Mondays, 04:17 UTC
+  workflow_dispatch:        # allows running it by hand
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 make_laws.py
+      - run: |
+          git config user.name "law-updater"
+          git config user.email "actions@users.noreply.github.com"
+          git add laws.json
+          git diff --cached --quiet || (git commit -m "Update laws" && git push)
